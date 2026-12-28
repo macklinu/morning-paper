@@ -1,0 +1,437 @@
+import * as Prisma from "@alchemy.run/prisma";
+import type { Bucket as PrismaBucket } from "@alchemy.run/prisma/Bucket";
+import { bucketAccessKeyLogicalId } from "@alchemy.run/prisma/BucketBinding";
+import type { ReadBucketClient } from "@alchemy.run/prisma/ReadBucket";
+import type { ReadWriteBucketClient } from "@alchemy.run/prisma/ReadWriteBucket";
+import type { WriteBucketClient } from "@alchemy.run/prisma/WriteBucket";
+import { describe, expect, it } from "@alchemy.run/test";
+import * as Test from "@alchemy.run/test/Alchemy";
+import * as Data from "effect/Data";
+import * as Effect from "effect/Effect";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import { MinimumLogLevel } from "effect/References";
+import * as Schedule from "effect/Schedule";
+import Stack from "./fixtures/stack.ts";
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Expect<T extends true> = T;
+
+// The access-level split is a type-level contract first: a Read client must
+// not offer a way to write, and a Write client must not offer a way to read.
+type _ReadHasNoWrites = Expect<Equal<Extract<keyof ReadBucketClient, "put" | "delete">, never>>;
+type _WriteHasNoReads = Expect<
+  Equal<Extract<keyof WriteBucketClient, "get" | "head" | "list">, never>
+>;
+type _ReadWriteHasBoth = Expect<
+  Equal<Extract<keyof ReadWriteBucketClient, "get" | "put">, "get" | "put">
+>;
+
+const bucket = { Type: "Prisma.Bucket", LogicalId: "Uploads", FQN: "Api/Uploads" } as PrismaBucket;
+
+describe(
+  "Prisma bucket binding identity",
+  { tags: ["unit", "provider:prisma", "provider:prisma:bucket", "local"] },
+  () => {
+    it("derives a stable bucket key logical id per bucket and access level", () => {
+      expect(bucketAccessKeyLogicalId(bucket, "Read")).toBe("UploadsReadBucketAccessKey");
+      expect(bucketAccessKeyLogicalId(bucket, "Write")).toBe("UploadsWriteBucketAccessKey");
+      expect(bucketAccessKeyLogicalId(bucket, "ReadWrite")).toBe("UploadsReadWriteBucketAccessKey");
+      // Stable across calls: the deployed bundle has to derive the same id.
+      expect(bucketAccessKeyLogicalId(bucket, "Read")).toBe(
+        bucketAccessKeyLogicalId({ LogicalId: "Uploads" }, "Read"),
+      );
+    });
+  },
+);
+
+const { test, beforeAll, afterAll, deploy, destroy } = Test.make({ providers: Prisma.providers() });
+
+// One Prisma Compute deploy alone can take the full 600s Compute.live.test.ts
+// budgets for it; this stack deploys three of them plus a project, a bucket
+// and its keys.
+const HOOK_TIMEOUT = 1_200_000;
+const TEST_TIMEOUT = 120_000;
+
+const logLevel = Effect.provideService(MinimumLogLevel, process.env.DEBUG ? "Debug" : "Info");
+
+class AppNotReady extends Data.TaggedError("AppNotReady")<{ status: number; body: string }> {}
+
+// Bounded spaced schedule — caps total wait so a genuine failure surfaces
+// fast instead of an uncapped exponential blowing past the test timeout
+// while riding out cold-start propagation.
+const ready = Schedule.max([Schedule.spaced("2 seconds"), Schedule.recurs(30)]);
+
+/** Retry an HTTP call until it returns 200 (rides out the app endpoint's deploy propagation). */
+const untilOk = <E, R>(eff: Effect.Effect<HttpClientResponse.HttpClientResponse, E, R>) =>
+  eff.pipe(
+    Effect.flatMap((res) =>
+      res.status === 200
+        ? Effect.succeed(res)
+        : res.text.pipe(
+            Effect.flatMap((body) => Effect.fail(new AppNotReady({ status: res.status, body }))),
+          ),
+    ),
+    Effect.retry({ while: (e): e is AppNotReady => e instanceof AppNotReady, schedule: ready }),
+  );
+
+// Reads assert directly with no retry-until-match: Prisma Object Store is
+// Tigris-backed, and same-region requests are read-after-write consistent —
+// these apps run in their bucket's region, so a read after a 200 write
+// observes the write. `untilOk` above only rides out endpoint readiness.
+
+/** GET `${base}/get?key=` — the stored body plus `contentType` / `metadata`. */
+const getObject = (base: string, key: string, range?: { offset: number; length?: number }) => {
+  const params = new URLSearchParams({ key });
+  if (range) params.set("offset", String(range.offset));
+  if (range?.length !== undefined) params.set("length", String(range.length));
+  return untilOk(HttpClient.get(`${base}/get?${params}`)).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map(
+      (body) =>
+        body as {
+          value: string | null;
+          contentType: string | null;
+          metadata: Record<string, string> | null;
+        },
+    ),
+  );
+};
+
+/** HEAD-equivalent: `/head` returns `{ exists, size }` (metadata only, no body). */
+const headObject = (base: string, key: string) =>
+  untilOk(HttpClient.get(`${base}/head?key=${encodeURIComponent(key)}`)).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map((body) => body as { exists: boolean; size: number | null }),
+  );
+
+/** `PutOptions` the `/put` route rebuilds from query params. */
+interface PutQuery {
+  as?: "bytes";
+  contentType?: string;
+  cacheControl?: string;
+  contentDisposition?: string;
+  metaKey?: string;
+  metaValue?: string;
+}
+
+const put = (base: string, key: string, value: string | Uint8Array, options?: PutQuery) => {
+  const params = new URLSearchParams({ key });
+  if (options?.as) params.set("as", options.as);
+  if (options?.contentType) params.set("contentType", options.contentType);
+  if (options?.cacheControl) params.set("cacheControl", options.cacheControl);
+  if (options?.contentDisposition) params.set("contentDisposition", options.contentDisposition);
+  if (options?.metaKey) {
+    params.set("metaKey", options.metaKey);
+    params.set("metaValue", options.metaValue ?? "");
+  }
+  return untilOk(
+    HttpClient.execute(
+      HttpClientRequest.put(`${base}/put?${params}`).pipe(
+        typeof value === "string"
+          ? HttpClientRequest.bodyText(value)
+          : HttpClientRequest.bodyUint8Array(value),
+      ),
+    ),
+  );
+};
+
+const putResult = (base: string, key: string, value: string | Uint8Array, options?: PutQuery) =>
+  put(base, key, value, options).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map(
+      (body) =>
+        body as {
+          ok: boolean;
+          key: string | null;
+          size?: number;
+          etag?: string;
+          contentType?: string;
+          metadata?: Record<string, string>;
+          error?: string;
+        },
+    ),
+  );
+
+const getJson = (base: string, key: string) =>
+  untilOk(HttpClient.get(`${base}/get-json?${new URLSearchParams({ key })}`)).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map((body) => body as { ok: boolean; value?: unknown; error?: string }),
+  );
+
+const del = (base: string, key: string) =>
+  untilOk(
+    HttpClient.execute(
+      HttpClientRequest.make("DELETE")(`${base}/del?key=${encodeURIComponent(key)}`),
+    ),
+  );
+
+const delMany = (base: string, keys: string[]) =>
+  untilOk(
+    HttpClient.execute(
+      HttpClientRequest.make("DELETE")(
+        `${base}/del-many?keys=${encodeURIComponent(keys.join(","))}`,
+      ),
+    ),
+  );
+
+/** One page of `/list`, with the paging fields the client reports. */
+const listPage = (
+  base: string,
+  query: { prefix: string; delimiter?: string; limit?: number; cursor?: string },
+) => {
+  const params = new URLSearchParams({ prefix: query.prefix });
+  if (query.delimiter) params.set("delimiter", query.delimiter);
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  if (query.cursor) params.set("cursor", query.cursor);
+  return untilOk(HttpClient.get(`${base}/list?${params}`)).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map(
+      (body) =>
+        body as {
+          keys: string[];
+          delimitedPrefixes: string[];
+          truncated: boolean;
+          cursor: string | null;
+        },
+    ),
+  );
+};
+
+/** Ask the deployed app to mint a presigned request and hand it back. */
+const presign = (
+  base: string,
+  route: "presign-get" | "presign-put",
+  key: string,
+  fields: Record<string, string> = {},
+) =>
+  untilOk(HttpClient.get(`${base}/${route}?${new URLSearchParams({ key, ...fields })}`)).pipe(
+    Effect.flatMap((res) => res.json),
+    Effect.map((body) => body as { method: string; url: string; headers: Record<string, string> }),
+  );
+
+/**
+ * Drive every client method through `fetch`: `put` → `get` → `head` →
+ * `list` → `delete` (single) → `delete` (batch) → `put` with options →
+ * paged/delimited `list` → `presignPut`/`presignGet`, reading back through
+ * `readBase` and writing through `writeBase`. All hosts share one bucket, so
+ * keys are namespaced by `label` to keep the runs independent.
+ */
+const exercise = (label: string, writeBase: string, readBase: string) =>
+  Effect.gen(function* () {
+    const prefix = `${label}/`;
+    const k1 = `${prefix}k1`;
+    const v1 = `${label}-value`;
+
+    // put + get
+    expect((yield* put(writeBase, k1, v1)).status).toBe(200);
+    expect((yield* getObject(readBase, k1)).value).toBe(v1);
+
+    // head — metadata reflects the written object
+    const meta = yield* headObject(readBase, k1);
+    expect(meta.exists).toBe(true);
+    expect(meta.size).toBe(new TextEncoder().encode(v1).length);
+
+    // list — the key shows up under its prefix
+    expect((yield* listPage(readBase, { prefix })).keys).toContain(k1);
+
+    // delete (single) — head/get then report it gone
+    yield* del(writeBase, k1);
+    expect((yield* getObject(readBase, k1)).value).toBeNull();
+    expect((yield* headObject(readBase, k1)).exists).toBe(false);
+
+    // delete (batch) — write two, delete both in one call
+    const k2 = `${prefix}k2`;
+    const k3 = `${prefix}k3`;
+    yield* put(writeBase, k2, "v2");
+    yield* put(writeBase, k3, "v3");
+    expect((yield* getObject(readBase, k2)).value).toBe("v2");
+    yield* delMany(writeBase, [k2, k3]);
+    expect((yield* getObject(readBase, k2)).value).toBeNull();
+    expect((yield* getObject(readBase, k3)).value).toBeNull();
+
+    // put options — contentType and user metadata survive the round-trip
+    const ok = `${prefix}with-options`;
+    yield* put(writeBase, ok, '{"ok":true}', {
+      contentType: "application/json",
+      metaKey: "owner",
+      metaValue: "api",
+    });
+    const stored = yield* getObject(readBase, ok);
+    expect(stored.value).toBe('{"ok":true}');
+    expect(stored.contentType).toBe("application/json");
+    expect(stored.metadata).toEqual({ owner: "api" });
+
+    // list paging — a small `limit` truncates and hands back a cursor that
+    // continues the listing; `delimiter` rolls the nested keys up instead.
+    const page = `${prefix}page/`;
+    yield* put(writeBase, `${page}a`, "a");
+    yield* put(writeBase, `${page}b`, "b");
+    yield* put(writeBase, `${page}c`, "c");
+
+    const first = yield* listPage(readBase, { prefix: page, limit: 2 });
+    expect(first.keys.length).toBe(2);
+    expect(first.truncated).toBe(true);
+    expect(typeof first.cursor).toBe("string");
+    const second = yield* listPage(readBase, { prefix: page, cursor: first.cursor ?? undefined });
+    expect([...first.keys, ...second.keys]).toContain(`${page}c`);
+
+    const rolled = yield* listPage(readBase, { prefix, delimiter: "/" });
+    expect(rolled.delimitedPrefixes).toContain(page);
+
+    // presign — the app mints the URLs, the test uses them with no
+    // credentials of its own: upload through the PUT URL, read it back
+    // through the GET URL.
+    const pk = `${prefix}presigned`;
+    const payload = `${label}-presigned-payload`;
+    const upload = yield* presign(writeBase, "presign-put", pk, {
+      contentType: "text/plain",
+      contentLength: String(payload.length),
+    });
+    expect(upload.headers).toEqual({
+      "content-length": String(payload.length),
+      "content-type": "text/plain",
+    });
+    // The signed size is enforced: a longer body is refused.
+    const oversized = yield* HttpClient.execute(
+      HttpClientRequest.put(upload.url).pipe(
+        HttpClientRequest.bodyText(`${payload}-extra`, "text/plain"),
+      ),
+    );
+    expect(oversized.status).toBe(403);
+    const uploaded = yield* HttpClient.execute(
+      HttpClientRequest.put(upload.url).pipe(
+        HttpClientRequest.setHeaders(upload.headers),
+        HttpClientRequest.bodyText(payload, "text/plain"),
+      ),
+    );
+    expect(uploaded.status).toBe(200);
+
+    const download = yield* presign(readBase, "presign-get", pk, {
+      contentDisposition: 'attachment; filename="presigned.txt"',
+    });
+    const downloaded = yield* HttpClient.get(download.url);
+    expect(downloaded.status).toBe(200);
+    expect(downloaded.headers["content-disposition"]).toBe('attachment; filename="presigned.txt"');
+    expect(yield* downloaded.text).toBe(payload);
+  });
+
+/**
+ * The request shapes the bucket client builds itself: encoded keys, `Range`,
+ * binary bodies, the optional object headers, and the presigned
+ * response content type.
+ */
+const exerciseEdgeCases = (base: string) =>
+  Effect.gen(function* () {
+    const prefix = "edge/";
+
+    const odd = `${prefix}dir/ü space+plus(1)!'*.txt`;
+    expect(yield* putResult(base, odd, "odd")).toMatchObject({ ok: true });
+    expect((yield* getObject(base, odd)).value).toBe("odd");
+    expect((yield* listPage(base, { prefix: `${prefix}dir/` })).keys).toEqual([odd]);
+
+    const ranged = `${prefix}ranged`;
+    yield* put(base, ranged, "hello world");
+    expect((yield* getObject(base, ranged, { offset: 6, length: 3 })).value).toBe("wor");
+    expect((yield* getObject(base, ranged, { offset: 6 })).value).toBe("world");
+
+    const binary = `${prefix}binary`;
+    const bytes = new Uint8Array([0, 1, 2, 254, 255]);
+    yield* put(base, binary, bytes, { as: "bytes" });
+    expect((yield* headObject(base, binary)).size).toBe(5);
+    const downloaded = yield* HttpClient.get((yield* presign(base, "presign-get", binary)).url);
+    expect([...new Uint8Array(yield* downloaded.arrayBuffer)]).toEqual([...bytes]);
+
+    const headed = `${prefix}headed`;
+    yield* put(base, headed, "h", {
+      cacheControl: "max-age=60",
+      contentDisposition: 'attachment; filename="report.txt"',
+    });
+    const withType = yield* presign(base, "presign-get", headed, {
+      contentType: "application/x-alchemy-test",
+    });
+    const response = yield* HttpClient.get(withType.url);
+    expect(response.status).toBe(200);
+    expect(response.headers["cache-control"]).toBe("max-age=60");
+    expect(response.headers["content-disposition"]).toBe('attachment; filename="report.txt"');
+    expect(response.headers["content-type"]).toBe("application/x-alchemy-test");
+
+    const described = yield* putResult(base, `${prefix}described.json`, '{"n":1}', {
+      contentType: "application/json",
+      metaKey: "owner",
+      metaValue: "edge",
+    });
+    expect(described).toMatchObject({
+      ok: true,
+      key: `${prefix}described.json`,
+      contentType: "application/json",
+      metadata: { owner: "edge" },
+    });
+    expect(described.etag).toBeTruthy();
+    expect(yield* getJson(base, `${prefix}described.json`)).toEqual({ ok: true, value: { n: 1 } });
+
+    yield* put(base, `${prefix}not-json`, "{nope");
+    const badJson = yield* getJson(base, `${prefix}not-json`);
+    expect(badJson.ok).toBe(false);
+    expect(badJson.error).toBeTruthy();
+
+    expect((yield* getObject(base, `${prefix}missing`)).value).toBeNull();
+  });
+
+/**
+ * Deploys three Prisma Compute apps that all bind one shared Object Store
+ * bucket — read / write / read-write — via {@link Stack}, then drives the
+ * binding over `fetch`:
+ *
+ * - write through the Write app, read it back through the Read app
+ *   (cross-app, proving both halves agree on the bucket);
+ * - round-trip a key through the ReadWrite app by itself.
+ *
+ * The stack lives in `fixtures/stack.ts` so it can also be inspected
+ * directly, e.g. `alchemy logs --tail --stage test --config ./test/Prisma/fixtures/stack.ts`.
+ */
+describe(
+  "Prisma bucket binding over deployed hosts",
+  {
+    tags: [
+      "provider:prisma",
+      "provider:prisma:bucket",
+      "provider:prisma:compute",
+      "provider:prisma:project",
+      "live",
+    ],
+  },
+  () => {
+    const stack = beforeAll(deploy(Stack), { timeout: HOOK_TIMEOUT });
+    afterAll.skipIf(!!process.env.NO_DESTROY)(destroy(Stack), { timeout: HOOK_TIMEOUT });
+
+    test(
+      "write + read across separate compute apps",
+      Effect.gen(function* () {
+        const out = yield* stack;
+        yield* exercise("bind", out.write, out.read);
+      }).pipe(logLevel),
+      { timeout: TEST_TIMEOUT },
+    );
+
+    test(
+      "read-write round-trip in one compute app",
+      Effect.gen(function* () {
+        const out = yield* stack;
+        yield* exercise("rw-bind", out.readWrite, out.readWrite);
+      }).pipe(logLevel),
+      { timeout: TEST_TIMEOUT },
+    );
+
+    test(
+      "keys, ranges, bodies and headers the client encodes itself",
+      Effect.gen(function* () {
+        const out = yield* stack;
+        yield* exerciseEdgeCases(out.readWrite);
+      }).pipe(logLevel),
+      { timeout: TEST_TIMEOUT },
+    );
+  },
+);

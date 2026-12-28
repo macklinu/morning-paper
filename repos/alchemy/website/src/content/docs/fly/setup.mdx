@@ -1,0 +1,105 @@
+---
+title: Setup
+description: Install alchemy and sign in to Fly.io, which stores the tokens a profile needs.
+---
+
+import PackageManagers from "../../../components/PackageManagers.astro";
+
+export const pkgs = `alchemy@latest @alchemy.run/fly@latest effect @effect/platform-bun @effect/platform-node`;
+
+Everything you need before deploying to Fly.io: the alchemy package,
+a Fly organization, and a profile signed in to it.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org) 24.11.1+ or [Bun](https://bun.sh)
+- A [Fly.io](https://fly.io) account
+- [Docker](https://docs.docker.com/get-docker/) for
+  [Services](/fly/compute/services) (Alchemy builds and pushes an
+  image). Raw [Machines](/fly/compute/machines) with a public image
+  do not need it. Neither do
+  [Sprites](/fly/compute/sprites).
+
+## Create a Fly organization
+
+Sign in at [fly.io/dashboard](https://fly.io/dashboard). A personal
+org is created with the account. Tokens are scoped to an org — the
+org slug is where Services create their Apps, and what `Fly.App`
+uses when you omit `orgSlug` (Alchemy reads it from the current
+token).
+
+## Create a project directory
+
+<PackageManagers init dir="my-app" />
+
+## Install
+
+<PackageManagers add={pkgs} />
+
+## Connect alchemy to Fly
+
+Connect Fly to your [profile](/environments/profiles):
+
+```sh
+alchemy profile edit --add Fly
+```
+
+Alchemy opens fly.io in your browser. Approve the sign-in, pick an
+organization if you belong to several, and Alchemy creates the
+organization token and the Sprites token the profile stores. There is
+nothing to copy. The first `alchemy deploy` on a stack that uses
+`Fly.providers()` runs the same setup if the profile has no Fly yet.
+
+To use a token you already have, choose **Paste a Fly.io token**
+instead. An organization token (`fly tokens create org`) is used as
+it is; your user token (`fly auth token`) gets an organization token
+created from it. Scripts and agents pass it as a flag:
+
+```sh
+alchemy profile edit --add Fly --method stored --set apiKey=env:FLY_API_TOKEN
+```
+
+Rerun the setup to rotate the tokens, or connect Fly in a separate
+`prod` profile:
+
+```sh
+alchemy profile edit --reconfigure Fly
+
+alchemy profile create prod
+alchemy profile edit --profile prod --add Fly
+```
+
+`alchemy profile show` prints what's stored, with secrets redacted.
+
+In CI (`CI=true`) alchemy reads `FLY_API_TOKEN` from the environment
+instead, plus `SPRITES_TOKEN` (from `fly tokens create sprites`) for
+stacks that use Sprites.
+
+:::note[Docker is required for Services]
+[`Fly.Service`](/fly/compute/services) bundles your Effect program,
+builds a `linux/amd64` image, and pushes it to `registry.fly.io`.
+Have [Docker](https://docs.docker.com/get-docker/) running on the
+machine that runs `alchemy deploy`. Raw
+[`Fly.Machine`](/fly/compute/machines)s that use a public image
+(`nginx:alpine`) do not need it. Neither do
+[`Fly.Sprite`](/fly/compute/sprites)s — Alchemy writes the bundle
+onto the Sprite.
+:::
+
+## State storage
+
+Fly has no object-storage state backend of its own, so pick one of:
+
+- **`Alchemy.localState()`** — state on disk under `.alchemy/` next
+  to your code. Zero setup; right for solo projects and trying
+  things out.
+- **A cloud state store** — if you also use Cloudflare or AWS, pass
+  `Cloudflare.state()` or `AWS.state()` so state is shared with
+  your team and CI. See [State Store](/state-store).
+
+## Next steps
+
+- [Tutorial part 1](/fly/tutorial/part-1) — deploy your first Service.
+- [Sprites](/fly/compute/sprites) — an Effect program that
+  hibernates. No Docker.
+- [Fly overview](/fly) — the map of resources and guides.
