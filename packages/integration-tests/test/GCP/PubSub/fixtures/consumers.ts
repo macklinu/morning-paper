@@ -1,0 +1,94 @@
+import * as GCP from "@alchemy.run/gcp";
+import type { TopicMessage } from "@alchemy.run/gcp/PubSub/TopicEventSource";
+import type { RuntimeContext } from "alchemy/RuntimeContext";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
+import * as Stream from "effect/Stream";
+
+/** Marker object a consumer writes for one delivered message. */
+export const markerFor = (messageId: string) => `markers/${messageId}.json`;
+
+export const PushOrders = GCP.PubSub.Topic("PushOrders", {});
+export const PullOrders = GCP.PubSub.Topic("PullOrders", {});
+export const Markers = GCP.Storage.Bucket("TopicMarkers", {
+  location: "US-CENTRAL1",
+  forceDestroy: true,
+});
+
+/** Provided around `consumeTopicMessages` only, so it must reach the handler from there. */
+class Consumer extends Context.Service<Consumer, string>()("Test.Consumer") {}
+
+const recordMessages =
+  (
+    putObject: (request: {
+      name: string;
+      body: string;
+    }) => Effect.Effect<unknown, unknown, RuntimeContext>,
+  ) =>
+  (messages: Stream.Stream<TopicMessage>) =>
+    messages.pipe(
+      Stream.runForEach(({ message, subscription }) =>
+        Effect.gen(function* () {
+          yield* putObject({
+            name: markerFor(message.messageId ?? "unknown"),
+            body: JSON.stringify({
+              data: atob(message.data ?? ""),
+              attributes: message.attributes ?? {},
+              subscription,
+              consumer: yield* Consumer,
+            }),
+          }).pipe(Effect.orDie);
+        }),
+      ),
+    );
+
+/**
+ * Effect-native Cloud Run service consuming a topic over push. The
+ * service keeps the default IAM invoker check, so deliveries must carry a
+ * token Cloud Run accepts.
+ * Deployed from {@link ../TopicEventSource.test.ts}.
+ */
+export class PushConsumer extends GCP.Function<PushConsumer>()(
+  "PushConsumer",
+  {
+    main: import.meta.url,
+    handler: "PushConsumer",
+    location: "us-central1",
+  },
+  Effect.gen(function* () {
+    const topic = yield* PushOrders;
+    const bucket = yield* Markers;
+    const putObject = yield* GCP.Storage.PutObject(bucket);
+    yield* GCP.PubSub.consumeTopicMessages(topic, recordMessages(putObject)).pipe(
+      Effect.provideService(Consumer, "push"),
+    );
+    return {
+      fetch: Effect.succeed(HttpServerResponse.text("ok")),
+    };
+  }).pipe(Effect.provide(GCP.Run.TopicEventSource), Effect.provide(GCP.Storage.PutObjectHttp)),
+) {}
+
+/**
+ * Effect-native Cloud Run worker pool consuming a topic with a pull loop.
+ * Deployed from {@link ../TopicEventSource.test.ts}.
+ */
+export class PullConsumer extends GCP.Run.WorkerPool<PullConsumer>()(
+  "PullConsumer",
+  {
+    main: import.meta.url,
+    handler: "PullConsumer",
+    location: "us-central1",
+    scaling: { manualInstanceCount: 1 },
+  },
+  Effect.gen(function* () {
+    const topic = yield* PullOrders;
+    const bucket = yield* Markers;
+    const putObject = yield* GCP.Storage.PutObject(bucket);
+    yield* GCP.PubSub.consumeTopicMessages(
+      topic,
+      { maxMessages: 5 },
+      recordMessages(putObject),
+    ).pipe(Effect.provideService(Consumer, "pull"));
+  }).pipe(Effect.provide(GCP.Run.TopicPullEventSource), Effect.provide(GCP.Storage.PutObjectHttp)),
+) {}

@@ -1,0 +1,161 @@
+---
+title: Vertex AI
+description: Call Gemini and Claude on Vertex AI from Cloud Run — no API key, just the service's own identity.
+---
+
+`GCP.AIPlatform.GenerateContent` binds a Gemini model to your service.
+The service calls Vertex AI as itself, so there's no API key to store
+or rotate.
+
+## Bind a model
+
+```typescript
+// src/Chat.ts
+import * as GCP from "@alchemy.run/gcp";
+import * as Effect from "effect/Effect";
+import { HttpServerRequest } from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
+
+export default class Chat extends GCP.Function<Chat>()(
+  "Chat",
+  { main: import.meta.url },
+  Effect.gen(function* () {
+    const gemini = yield* GCP.AIPlatform.GenerateContent("gemini-2.5-flash");
+
+    return {
+      fetch: Effect.gen(function* () {
+        const request = yield* HttpServerRequest;
+        const { prompt } = (yield* request.json) as { prompt: string };
+
+        const response = yield* gemini.generate({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+        });
+
+        const text = (response.candidates?.[0]?.content?.parts ?? [])
+          .filter((part) => !part.thought)
+          .map((part) => part.text ?? "")
+          .join("");
+        return yield* HttpServerResponse.json({ text });
+      }).pipe(Effect.orDie),
+    };
+  }).pipe(Effect.provide(GCP.AIPlatform.GenerateContentHttp)),
+) {}
+```
+
+The binding grants the service `roles/aiplatform.user`. Gemini 2.5 can
+return "thought" parts, so filter them out of the answer.
+
+## Pick a region
+
+The model runs on the `global` endpoint by default, which sends each
+request wherever there's capacity. Pin a region instead:
+
+```typescript
+const gemini = yield* GCP.AIPlatform.GenerateContent({
+  model: "gemini-2.5-flash",
+  location: "us-central1",
+});
+```
+
+## Tune a request
+
+System instructions and generation settings go on each call:
+
+```typescript
+const response = yield* gemini.generate({
+  contents: [{ role: "user", parts: [{ text: prompt }] }],
+  systemInstruction: { parts: [{ text: "Answer in one sentence." }] },
+  generationConfig: { temperature: 0.2, maxOutputTokens: 256 },
+});
+```
+
+## Handle rejected prompts
+
+A blocked prompt or a bad setting fails with `BadRequest`. Return it to
+the caller instead of a bare 500:
+
+```typescript
+.pipe(
+  Effect.catchTag("BadRequest", (error) =>
+    HttpServerResponse.json({ error: error.message }, { status: 400 }),
+  ),
+  Effect.orDie,
+)
+```
+
+## Call Claude
+
+Vertex AI also hosts Anthropic's Claude. Enable the model for your project in [Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) first, which has you accept Anthropic's terms.
+
+In an [AI process](/ai/processes), back a [model](/ai/models) with it:
+
+```typescript
+import * as AI from "@alchemy.run/ai";
+import * as AIGCP from "@alchemy.run/ai/GCP";
+
+export class Smart extends AI.Model<Smart>()("smart") {}
+
+export const SmartLive = AIGCP.AnthropicModel(Smart, { model: "claude-opus-5-5" });
+```
+
+`GCP.AIPlatform.CreateMessage` is the binding under it. It takes a request as Anthropic's Messages API does and returns the HTTP response, so any Anthropic client can sit on top:
+
+```typescript
+// init
+const createMessage = yield* GCP.AIPlatform.CreateMessage("claude-haiku-5-5");
+
+// runtime
+const { status, body } = yield* createMessage({
+  body: JSON.stringify({
+    max_tokens: 1024,
+    messages: [{ role: "user", content: prompt }],
+  }),
+});
+```
+
+Both grant the service `roles/aiplatform.user`, the same role as Gemini.
+
+## Call OpenAI's models
+
+Vertex AI hosts OpenAI's GPT models too. [Apply for access](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai) through your Google Cloud account team, then enable the model in Model Garden. Until then its calls answer 404.
+
+Back a [model](/ai/models) with it:
+
+```typescript
+import * as AI from "@alchemy.run/ai";
+import * as AIGCP from "@alchemy.run/ai/GCP";
+
+export class Fast extends AI.Model<Fast>()("fast") {}
+
+export const FastLive = AIGCP.OpenAIModel(Fast, { model: "gpt-6-luna" });
+```
+
+`GCP.AIPlatform.CreateResponse` is the binding under it, which takes a request as OpenAI's Responses API does:
+
+```typescript
+// init
+const createResponse = yield* GCP.AIPlatform.CreateResponse("gpt-6-luna");
+
+// runtime
+const { status, body } = yield* createResponse({
+  body: JSON.stringify({ input: prompt, store: false }),
+});
+```
+
+## Keep it private
+
+A public chat endpoint spends money on anyone's prompts. Leave
+`invokerIamDisabled` off and call it from your own services with
+[`InvokeService`](/gcp/networking/private-services).
+
+## Example
+
+[`examples/gcp-vertex-ai`](https://github.com/alchemy-run/alchemy/tree/main/examples/gcp-vertex-ai)
+is a chat endpoint with a live test.
+
+## Where next
+
+- [Cloud Run](/gcp/compute/cloud-run) — the service the model is bound
+  to.
+- [AIPlatform reference](/providers/gcp/aiplatform#generatecontent) —
+  every Vertex AI resource and binding.
