@@ -1,0 +1,8 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: lint
+      run: pnpm run lint -- {staged_files}
+    - name: format
+      run: pnpm run format -- {staged_files}
+      stage_fixed: true

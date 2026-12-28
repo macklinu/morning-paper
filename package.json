@@ -1,0 +1,31 @@
+{
+  "name": "morning-paper",
+  "version": "1.0.0",
+  "private": true,
+  "license": "ISC",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "format": "oxfmt --write --no-error-on-unmatched-pattern --disable-nested-config",
+    "lint": "oxlint --no-error-on-unmatched-pattern --disable-nested-config",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "@macklinu/oxfmt-config": "^2.0.0",
+    "@macklinu/oxlint-config": "^3.2.0",
+    "lefthook": "^2.3.3",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "turbo": "catalog:",
+    "vitest": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.31.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.31.0"
+}
