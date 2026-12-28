@@ -148,6 +148,9 @@ vite.config.ts.timestamp-*
 # Astro generated types
 .astro/
 
+# Alchemy local state and emulators
+.alchemy/
+
 # Turbo Repo (https://turborepo.dev/)
 .turbo
 

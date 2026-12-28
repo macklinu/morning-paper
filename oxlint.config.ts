@@ -1,3 +1,8 @@
 import { compose, node, vitest } from '@macklinu/oxlint-config'
 
-export default compose(node, vitest)
+const config = {
+  ...compose(node, vitest),
+  ignorePatterns: ['repos/**'],
+}
+
+export default config

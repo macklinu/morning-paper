@@ -9,7 +9,8 @@
     "dev": "turbo run dev",
     "format": "oxfmt --write --no-error-on-unmatched-pattern --disable-nested-config",
     "lint": "oxlint --no-error-on-unmatched-pattern --disable-nested-config",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
     "@macklinu/oxfmt-config": "^2.0.0",

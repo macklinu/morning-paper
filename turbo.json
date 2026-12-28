@@ -7,8 +7,13 @@
     },
     "dev": {
       "cache": false,
+      "passThroughEnv": ["ALCHEMY_DIR", "ALCHEMY_TELEMETRY_DISABLED", "PRINTING_PRESS_PORT"],
       "persistent": true
     },
-    "test": {}
+    "test": {},
+    "typecheck": {
+      "dependsOn": ["^typecheck"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.json"]
+    }
   }
 }
