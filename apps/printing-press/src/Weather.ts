@@ -9,11 +9,11 @@ export const Coordinates = Schema.Struct({
 export type Coordinates = typeof Coordinates.Type
 
 export const DailyWeatherForecast = Schema.Struct({
-  lowCelsius: Schema.Finite,
-  highCelsius: Schema.Finite,
-  summary: Schema.NonEmptyString,
+  lowFahrenheit: Schema.Finite,
+  highFahrenheit: Schema.Finite,
+  condition: Schema.Literals(['sunny', 'rainy', 'cloudy', 'partly-cloudy', 'snowy']),
 }).check(
-  Schema.makeFilter(({ lowCelsius, highCelsius }) => lowCelsius <= highCelsius, {
+  Schema.makeFilter(({ lowFahrenheit, highFahrenheit }) => lowFahrenheit <= highFahrenheit, {
     expected: 'a daily high at or above the low',
   }),
 )

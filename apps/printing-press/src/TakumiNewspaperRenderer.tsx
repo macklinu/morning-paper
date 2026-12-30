@@ -1,13 +1,13 @@
 import { Effect, Layer } from 'effect'
 import { PDFDocument } from 'pdf-lib'
-import { render } from 'takumi-pdf'
+import type { ImagesInput } from 'takumi-pdf'
 
 import {
   NewspaperRenderer,
   NewspaperRenderError,
   type EditionContent,
 } from './NewspaperRenderer.ts'
-import { newspaperPdfOptions } from './pdf/NewspaperPdfOptions.ts'
+import { renderNewspaperPdf } from './pdf/renderNewspaperPdf.ts'
 import { WeatherSection } from './pdf/WeatherSection.tsx'
 
 const newspaperPage = ({ date, weather }: EditionContent) => (
@@ -20,21 +20,24 @@ const newspaperPage = ({ date, weather }: EditionContent) => (
   </main>
 )
 
-export const layer = Layer.succeed(NewspaperRenderer, {
-  renderPdf: Effect.fn('NewspaperRenderer.renderPdf')(({ content, crosswordPdf }) =>
-    Effect.tryPromise({
-      try: async () => {
-        const crossword = await PDFDocument.load(crosswordPdf)
-        const newspaper = await PDFDocument.load(
-          await render(newspaperPage(content), newspaperPdfOptions),
-        )
-        const pages = await newspaper.copyPages(crossword, crossword.getPageIndices())
-        for (const page of pages) {
-          newspaper.addPage(page)
-        }
-        return newspaper.save()
-      },
-      catch: (cause) => new NewspaperRenderError({ cause }),
-    }),
-  ),
-})
+export const layerWithImages = (images?: ImagesInput) =>
+  Layer.succeed(NewspaperRenderer, {
+    renderPdf: Effect.fn('NewspaperRenderer.renderPdf')(({ content, crosswordPdf }) =>
+      Effect.tryPromise({
+        try: async (signal) => {
+          const crossword = await PDFDocument.load(crosswordPdf)
+          const newspaper = await PDFDocument.load(
+            await renderNewspaperPdf({ node: newspaperPage(content), images, signal }),
+          )
+          const pages = await newspaper.copyPages(crossword, crossword.getPageIndices())
+          for (const page of pages) {
+            newspaper.addPage(page)
+          }
+          return newspaper.save()
+        },
+        catch: (cause) => new NewspaperRenderError({ cause }),
+      }),
+    ),
+  })
+
+export const layer = layerWithImages()

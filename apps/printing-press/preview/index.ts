@@ -1,9 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { createServer, type ServerResponse } from 'node:http'
 
-import { render } from 'takumi-pdf'
-
-import { newspaperPdfOptions } from '../src/pdf/NewspaperPdfOptions.ts'
+import { renderNewspaperPdf } from '../src/pdf/renderNewspaperPdf.ts'
 import { stories } from './stories.tsx'
 
 const host = '127.0.0.1'
@@ -79,7 +77,7 @@ async function servePdf(id: StoryId, response: ServerResponse) {
   try {
     let pending = pdfs.get(id)
     if (!pending) {
-      pending = render(stories[id].render(), newspaperPdfOptions)
+      pending = renderNewspaperPdf({ node: stories[id].render() })
       pdfs.set(id, pending)
     }
     pdf = await pending

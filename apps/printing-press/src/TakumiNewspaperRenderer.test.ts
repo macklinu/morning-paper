@@ -1,18 +1,33 @@
 import { expect, layer } from '@effect/vitest'
 import { Effect, Schema } from 'effect'
 import { PDFDocument } from 'pdf-lib'
+import { defaultFallbacks } from 'takumi-pdf'
 
 import { EditionDate } from './Dates.ts'
-import { NewspaperRenderer, NewspaperRenderError } from './NewspaperRenderer.ts'
-import { layer as takumi } from './TakumiNewspaperRenderer.tsx'
+import {
+  NewspaperRenderer,
+  NewspaperRenderError,
+  type EditionContent,
+} from './NewspaperRenderer.ts'
+import { layerWithImages } from './TakumiNewspaperRenderer.tsx'
 
 const content = {
   date: Schema.decodeSync(EditionDate)('2026-12-30'),
-  weather: { lowCelsius: -3, highCelsius: 2, summary: 'Snow' },
+  weather: { lowFahrenheit: 26, highFahrenheit: 36, condition: 'snowy' },
+} satisfies EditionContent
+
+const snowAsset = (await defaultFallbacks()([{ type: 'emoji', grapheme: '🌨️' }]))?.at(0)
+if (snowAsset?.type !== 'image') {
+  throw new Error('Takumi has no image fallback for the snow emoji')
 }
 
+const snowSvg = new TextEncoder().encode(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#5DADEC"/></svg>',
+)
+const takumi = layerWithImages([{ src: snowAsset.src, data: snowSvg }])
+
 layer(takumi)('TakumiNewspaperRenderer', (it) => {
-  it.effect('appends crossword pages in order without resizing them', () =>
+  it.effect('renders a weather emoji and appends crossword pages without resizing them', () =>
     Effect.gen(function* () {
       const crossword = yield* Effect.tryPromise(() => PDFDocument.create())
       crossword.addPage([420, 610])
