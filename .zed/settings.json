@@ -1,0 +1,25 @@
+{
+  "languages": {
+    "TypeScript": {
+      "language_servers": ["typescript-language-server", "!vtsls", "!typescript-ls", "..."]
+    },
+    "TSX": {
+      "language_servers": ["typescript-language-server", "!vtsls", "!typescript-ls", "..."]
+    }
+  },
+  "lsp": {
+    "typescript-language-server": {
+      "binary": {
+        "path": "./node_modules/.bin/effect-tsgo",
+        "arguments": ["tsc", "--lsp", "--stdio"]
+      }
+    },
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "disableNestedConfig": true
+        }
+      }
+    }
+  }
+}
