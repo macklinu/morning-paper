@@ -9,6 +9,7 @@ export default class PrintingPress extends Cloudflare.Worker<PrintingPress>()(
   'PrintingPress',
   {
     main: import.meta.url,
+    rules: [{ type: 'Data', globs: ['**/arimo-latin-wght-normal.woff2'] }],
     dev: { port: Config.Number('PRINTING_PRESS_PORT').pipe(Config.withDefault(8787)) },
   },
   Effect.gen(function* () {

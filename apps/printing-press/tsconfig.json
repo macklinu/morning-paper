@@ -1,8 +1,9 @@
 {
   "extends": "../../tsconfig.json",
   "files": ["alchemy.run.ts"],
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "preview/**/*.ts", "preview/**/*.tsx"],
   "compilerOptions": {
-    "types": ["node"]
+    "jsx": "react-jsx",
+    "types": ["node", "takumi-pdf/primitives"]
   }
 }

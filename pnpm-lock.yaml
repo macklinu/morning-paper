@@ -192,15 +192,36 @@ catalogs:
     '@effect/platform-node':
       specifier: ~4.2.2
       version: 4.2.2
+    '@effect/vitest':
+      specifier: ~4.2.2
+      version: 4.2.2
+    '@fontsource-variable/arimo':
+      specifier: ^6.0.1
+      version: 6.0.1
     '@types/node':
       specifier: ^26.6.12
       version: 26.6.12
+    '@types/react':
+      specifier: ^19.3.4
+      version: 19.3.4
     alchemy:
       specifier: 2.0.0-beta.88
       version: 2.0.0-beta.88
     effect:
       specifier: ~4.2.2
       version: 4.2.2
+    pdf-lib:
+      specifier: ^1.17.1
+      version: 1.17.1
+    react:
+      specifier: ^19.3.1
+      version: 19.3.1
+    rmapi-js:
+      specifier: ^15.0.0
+      version: 15.0.0
+    takumi-pdf:
+      specifier: ~0.23.3
+      version: 0.23.3
     turbo:
       specifier: ^2.11.17
       version: 2.11.17
@@ -215,12 +236,15 @@ importers:
 
   .:
     devDependencies:
+      '@effect/tsgo':
+        specifier: 0.80.0
+        version: 0.80.0
       '@macklinu/oxfmt-config':
         specifier: ^2.0.0
         version: 2.0.0(oxfmt@0.84.0)
       '@macklinu/oxlint-config':
         specifier: ^3.2.0
-        version: 3.2.0(effect@4.2.2)(oxlint@1.99.0)(typescript@7.1.2)
+        version: 3.2.0(@effect/tsgo@0.80.0)(effect@4.2.2)(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
@@ -228,11 +252,17 @@ importers:
         specifier: ^0.84.0
         version: 0.84.0
       oxlint:
-        specifier: ^1.99.0
-        version: 1.99.0
+        specifier: 1.99.0
+        version: 1.99.0(oxlint-tsgolint@7.1.2000)
+      oxlint-tsgolint:
+        specifier: 7.1.2000
+        version: 7.1.2000
       turbo:
         specifier: 'catalog:'
         version: 2.11.17
+      typescript:
+        specifier: 7.1.2
+        version: 7.1.2
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
@@ -241,16 +271,34 @@ importers:
     dependencies:
       '@alchemy.run/cloudflare':
         specifier: 'catalog:'
-        version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
+        version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2)(redis@6.4.0)
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1)))
+      '@fontsource-variable/arimo':
+        specifier: 'catalog:'
+        version: 6.0.1
       alchemy:
         specifier: 'catalog:'
-        version: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
+        version: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
       effect:
         specifier: 'catalog:'
         version: 4.2.2
+      pdf-lib:
+        specifier: 'catalog:'
+        version: 1.17.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      rmapi-js:
+        specifier: 'catalog:'
+        version: 15.0.0
+      takumi-pdf:
+        specifier: 'catalog:'
+        version: 0.23.3(react@19.3.1)
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
@@ -258,6 +306,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -458,8 +509,56 @@ packages:
     peerDependencies:
       effect: ^4.2.2
 
+  '@effect/tsgo-darwin-arm64@0.80.0':
+    resolution: {integrity: sha512-lMd3ZhtsMOOQ01pn9Nn1Sjzf0muKYaMK49oS3AivjMuuGII3KcMjH6TGDTKw7989ebbTXhZQXhKHBoRmpucajQ==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@effect/tsgo-darwin-x64@0.80.0':
+    resolution: {integrity: sha512-aJktY9RCx6kwK5AbGillpS2ytMcAvRgszqhKqQAnfFuIZ9MfwkWwJ5ywDhVmpbeM5nRXd2DYNuUJXM2F/lINZA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@effect/tsgo-linux-arm64@0.80.0':
+    resolution: {integrity: sha512-ii3pDdGxDJT9e06sD/VJ90Kzlr9yZD71LGX7x9AlxpUQSfrpfHNtKUw0TRqlx1wI7dwyUJH0MhqzeAbRF8jGRw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@effect/tsgo-linux-arm@0.80.0':
+    resolution: {integrity: sha512-zVjA+Vj5W9hmPlEXGYNpeAAdQFnVQWGAVRZvFmrtL26I9Dhht/KRBMGDWalw/fk+IjPVgDYr8JnSQu9jMezFsQ==}
+    cpu: [arm]
+    os: [linux]
+
+  '@effect/tsgo-linux-x64@0.80.0':
+    resolution: {integrity: sha512-lTh06tQHK9COeS8RmDa+Jn5aOdVJQqDDo/GrLkpfcFgcyU2U2D407vepJyLOGXtwFw70LDAK8mdJ36bLHLpKBg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@effect/tsgo-win32-arm64@0.80.0':
+    resolution: {integrity: sha512-0c1uqwx9vz8xzYF7y91Mi+i8vhooEYRMPKQZJU1Ho1jl2HJmZYfFglQgfssqPCAGjeYGwyDV+/0xX8bsAvPkGQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@effect/tsgo-win32-x64@0.80.0':
+    resolution: {integrity: sha512-e6Q3Z9QMoSAUvmrElbyd8hDG234G8KflPZup+p/rm/aJt3PvLWCioWVEr1yTHfZRD1IDgF5JYWRtDB6exNlszw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@effect/tsgo@0.80.0':
+    resolution: {integrity: sha512-Daom5OUeRo1ShSkudDJF3kGiJnVqNcr1e13KpvIHkRcobXfLcSUVWpq/zdv/gUbXvG/U06H/Wk7fZaLUz8PtkQ==}
+    hasBin: true
+
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
+    peerDependencies:
+      effect: ^4.2.2
+      vitest: '>=5.0.0 <6.0.0'
+
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
+
+  '@fontsource-variable/arimo@6.0.1':
+    resolution: {integrity: sha512-7SeN7YpwSKfAOONu2katw2UcGQdtK7VGHchTCOaG/yDxmR54qAMEkjE0vx/bx1m8ekQxqOPwzT3QJAhTMn47wQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -782,6 +881,36 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@oxlint-tsgolint/darwin-arm64@7.1.2000':
+    resolution: {integrity: sha512-9HsBJhnfuM/om/Dv6Slh1YQI0zNQ5JWEMqyD3/FhhefyCJRgY6UM1mYy1yRU27nE14ZGtkEN3dA8aRSRjYcikw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@oxlint-tsgolint/darwin-x64@7.1.2000':
+    resolution: {integrity: sha512-58476Lr32QKcKsp1RfkpGaph+O0j71U6N4eyyzc+KaaZmIE5sXIoxbXvSPAACwzbGCiTop8BMWB0rLGUNruQZQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@oxlint-tsgolint/linux-arm64@7.1.2000':
+    resolution: {integrity: sha512-JD1BQfmd3ENjR941i+C++xlpESnqh8XbIG1xODNrFapvuoH7ve4RR0xd07S5msWEiVZ9Y+mFtpGqxDhxWlky5A==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@oxlint-tsgolint/linux-x64@7.1.2000':
+    resolution: {integrity: sha512-9UkgNpSSmm4QxRWagynzpqqpsECyG7o2JzyR6185rXmaOZgDIRr4/TIM9s2K1mcmWut4YWJso/fnQibK1XHQKw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@oxlint-tsgolint/win32-arm64@7.1.2000':
+    resolution: {integrity: sha512-H/lFX0I2LQCD1iZpiaInQb6PYwKa/Lk3S5BooIsKXPoSPXKMrFR1C5skVmkuuM9IHRTpQQoFuYFaUzhW2a/2RQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@oxlint-tsgolint/win32-x64@7.1.2000':
+    resolution: {integrity: sha512-r2LT/VkIZfahOqWRxQUg1/Lfx0qtGDE4Ea05GaXSIcNuBOBgTVNeRd7c1agiUOLE5ej3sVMdL6jbbaIu503CLw==}
+    cpu: [x64]
+    os: [win32]
+
   '@oxlint/binding-android-arm-eabi@1.99.0':
     resolution: {integrity: sha512-eUYXRcx2R1OH1psDqbeWpnxuMtLEbzUxG3eYCdvXy3hXwh/AyWGvtjrb2jYIgbYIt2L2MbLfx5kZgH4RBgVb1w==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -903,6 +1032,12 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@pdf-lib/standard-fonts@1.0.0':
+    resolution: {integrity: sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA==}
+
+  '@pdf-lib/upng@1.0.1':
+    resolution: {integrity: sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==}
 
   '@puppeteer/browsers@3.3.3':
     resolution: {integrity: sha512-Spnk3z9f0kdpv2MDtrYKLBgfiOHZS8VpoSPUMRtvNSByTR6cwZqNoQkHebwKTfFiKhzYrFJs4TvEnegFjGAf2g==}
@@ -1153,6 +1288,18 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
+  '@takumi-rs/helpers@2.24.2':
+    resolution: {integrity: sha512-iJHKaRRQC17xQNJPP0h5v4s67rC2thoToIpT/75JbarPetc1GVVOdInbUWz9yO0LNtIra7DRNPctHQMIO2bnkQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      preact: ^10.0.0 || ^11.0.0
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      preact:
+        optional: true
+      react:
+        optional: true
+
   '@turbo/darwin-64@2.11.17':
     resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
     cpu: [x64]
@@ -1194,6 +1341,9 @@ packages:
 
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
+
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
@@ -1395,6 +1545,9 @@ packages:
   cliui@9.0.1:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
+
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -1624,6 +1777,10 @@ packages:
       vite-plus:
         optional: true
 
+  oxlint-tsgolint@7.1.2000:
+    resolution: {integrity: sha512-68l34ESlIXFn0JtCinOxbQbGQLBUW26FNXMzyNFjNdpRdHcKGuWF9hbalDC5qaZyc9X1O4Uo3pIQj76GUJIHaA==}
+    hasBin: true
+
   oxlint@1.99.0:
     resolution: {integrity: sha512-0zssG4TwCY0FtIsaSfanm4t/vPwb1jMhF0b58OMvQk/gwdC+Zexe3s074qfQrIGVN1sIORH0qNONfebafe9MqA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1637,8 +1794,14 @@ packages:
       vite-plus:
         optional: true
 
+  pako@1.0.11:
+    resolution: {integrity: sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==}
+
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
+
+  pdf-lib@1.17.1:
+    resolution: {integrity: sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==}
 
   pend@1.2.0:
     resolution: {integrity: sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==}
@@ -1654,6 +1817,10 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   readdirp@5.1.1:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
@@ -1661,6 +1828,10 @@ packages:
   redis@6.4.0:
     resolution: {integrity: sha512-8Xk9zRovBNDzIO3xRi036QFgijIZKeIPjQJ5VhgxV8nxkxDP5GlE5se71G1I4TnUTojbCtmfKzXpioxlDhHJvg==}
     engines: {node: '>= 20.0.0'}
+
+  rmapi-js@15.0.0:
+    resolution: {integrity: sha512-Ei/knDVH+N7FPyXrhxeQrMfLDMXCJ63qIzMkvGnLJAiHOKcWR93z76CwFRX2sn20OttN16dr0/7TUbzZMJMMbg==}
+    engines: {node: '>=22'}
 
   rolldown@1.2.16:
     resolution: {integrity: sha512-bWvlMpFKiTfDKfnK7FC2MPgPeWCf/Kpwsq49ApdW+FQaBZb6O6dZ4MAPbPUjp7hYQrw/RobqCzn64BRrQecGHw==}
@@ -1705,6 +1876,15 @@ packages:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
 
+  takumi-pdf@0.23.3:
+    resolution: {integrity: sha512-ghf10yp7V+r/KQ8uE7hg5obiCRse4hqNirEmpGu3n8gubKYK52IhR76TYmBNvoMy3pRtSRMeoQ8zEwWbrh2vXQ==}
+    engines: {node: '>=20.19'}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+
   tinybench@6.2.6:
     resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
     engines: {node: '>=20.0.0'}
@@ -1720,6 +1900,9 @@ packages:
   tinypool@2.2.0:
     resolution: {integrity: sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ==}
     engines: {node: ^20.0.0 || >=22.0.0}
+
+  tslib@1.14.1:
+    resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -1876,10 +2059,10 @@ packages:
 
 snapshots:
 
-  '@alchemy.run/acme@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
+  '@alchemy.run/acme@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
     dependencies:
       '@distilled.cloud/acme': 1.0.0-rc.23(effect@4.2.2)
-      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
       effect: 4.2.2
 
   '@alchemy.run/cloudflare-runtime@2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(effect@4.2.2)(rolldown@1.2.16)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))':
@@ -1905,12 +2088,12 @@ snapshots:
       - proxy-agent
       - typescript
 
-  '@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))':
+  '@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261223.1)(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))':
     dependencies:
-      '@alchemy.run/acme': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
+      '@alchemy.run/acme': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.2))(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/node@26.6.12)(effect@4.2.2)(rolldown@1.2.16)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
-      '@alchemy.run/docker': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
-      '@alchemy.run/sql': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
+      '@alchemy.run/docker': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
+      '@alchemy.run/sql': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)
       '@cloudflare/workers-types': 5.20261223.1
       '@distilled.cloud/aws': 1.0.0-rc.23(effect@4.2.2)
       '@distilled.cloud/aws4signer': 1.0.0-rc.23(effect@4.2.2)
@@ -1918,7 +2101,7 @@ snapshots:
       '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.2)
       '@distilled.cloud/iceberg': 1.0.0-rc.23(effect@4.2.2)
       '@effect/sql-d1': 4.2.2(effect@4.2.2)
-      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
       effect: 4.2.2
       pathe: 2.0.3
       picomatch: 4.0.7
@@ -1938,9 +2121,9 @@ snapshots:
       - proxy-agent
       - typescript
 
-  '@alchemy.run/docker@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
+  '@alchemy.run/docker@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
     dependencies:
-      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
       effect: 4.2.2
       rolldown: 1.2.16
 
@@ -1950,11 +2133,13 @@ snapshots:
       effect: 4.2.2
       rolldown: 1.2.16
 
-  '@alchemy.run/sigil@0.1.0-alpha.5': {}
+  '@alchemy.run/sigil@0.1.0-alpha.5(@types/react@19.3.4)':
+    optionalDependencies:
+      '@types/react': 19.3.4
 
-  '@alchemy.run/sql@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
+  '@alchemy.run/sql@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4))(effect@4.2.2)':
     dependencies:
-      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4)
       effect: 4.2.2
 
   '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.25)(workerd@1.20261117.1)':
@@ -2041,10 +2226,48 @@ snapshots:
       '@cloudflare/workers-types': 5.20261223.1
       effect: 4.2.2
 
+  '@effect/tsgo-darwin-arm64@0.80.0':
+    optional: true
+
+  '@effect/tsgo-darwin-x64@0.80.0':
+    optional: true
+
+  '@effect/tsgo-linux-arm64@0.80.0':
+    optional: true
+
+  '@effect/tsgo-linux-arm@0.80.0':
+    optional: true
+
+  '@effect/tsgo-linux-x64@0.80.0':
+    optional: true
+
+  '@effect/tsgo-win32-arm64@0.80.0':
+    optional: true
+
+  '@effect/tsgo-win32-x64@0.80.0':
+    optional: true
+
+  '@effect/tsgo@0.80.0':
+    optionalDependencies:
+      '@effect/tsgo-darwin-arm64': 0.80.0
+      '@effect/tsgo-darwin-x64': 0.80.0
+      '@effect/tsgo-linux-arm': 0.80.0
+      '@effect/tsgo-linux-arm64': 0.80.0
+      '@effect/tsgo-linux-x64': 0.80.0
+      '@effect/tsgo-win32-arm64': 0.80.0
+      '@effect/tsgo-win32-x64': 0.80.0
+
+  '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1)))':
+    dependencies:
+      effect: 4.2.2
+      vitest: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))
+
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@fontsource-variable/arimo@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 
@@ -2165,12 +2388,14 @@ snapshots:
     dependencies:
       oxfmt: 0.84.0
 
-  '@macklinu/oxlint-config@3.2.0(effect@4.2.2)(oxlint@1.99.0)(typescript@7.1.2)':
+  '@macklinu/oxlint-config@3.2.0(@effect/tsgo@0.80.0)(effect@4.2.2)(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))(typescript@7.1.2)':
     dependencies:
-      oxlint: 1.99.0
+      oxlint: 1.99.0(oxlint-tsgolint@7.1.2000)
       typescript: 7.1.2
     optionalDependencies:
+      '@effect/tsgo': 0.80.0
       effect: 4.2.2
+      oxlint-tsgolint: 7.1.2000
 
   '@oxc-project/types@0.156.0': {}
 
@@ -2233,6 +2458,24 @@ snapshots:
   '@oxfmt/binding-win32-x64-msvc@0.84.0':
     optional: true
 
+  '@oxlint-tsgolint/darwin-arm64@7.1.2000':
+    optional: true
+
+  '@oxlint-tsgolint/darwin-x64@7.1.2000':
+    optional: true
+
+  '@oxlint-tsgolint/linux-arm64@7.1.2000':
+    optional: true
+
+  '@oxlint-tsgolint/linux-x64@7.1.2000':
+    optional: true
+
+  '@oxlint-tsgolint/win32-arm64@7.1.2000':
+    optional: true
+
+  '@oxlint-tsgolint/win32-x64@7.1.2000':
+    optional: true
+
   '@oxlint/binding-android-arm-eabi@1.99.0':
     optional: true
 
@@ -2289,6 +2532,14 @@ snapshots:
 
   '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
+
+  '@pdf-lib/standard-fonts@1.0.0':
+    dependencies:
+      pako: 1.0.11
+
+  '@pdf-lib/upng@1.0.1':
+    dependencies:
+      pako: 1.0.11
 
   '@puppeteer/browsers@3.3.3(yauzl@3.4.0)':
     dependencies:
@@ -2412,6 +2663,10 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
+  '@takumi-rs/helpers@2.24.2(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+
   '@turbo/darwin-64@2.11.17':
     optional: true
 
@@ -2442,6 +2697,10 @@ snapshots:
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
+
+  '@types/react@19.3.4':
+    dependencies:
+      csstype: 3.2.4
 
   '@types/ws@8.18.2':
     dependencies:
@@ -2521,10 +2780,10 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4):
+  alchemy@2.0.0-beta.88(@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0))(@types/react@19.3.4)(effect@4.2.2)(vite@8.4.6(@types/node@26.6.12)(yaml@2.9.1))(ws@8.23.4):
     dependencies:
       '@alchemy.run/node-utils': 2.0.0-beta.88(effect@4.2.2)
-      '@alchemy.run/sigil': 0.1.0-alpha.5
+      '@alchemy.run/sigil': 0.1.0-alpha.5(@types/react@19.3.4)
       capnweb: 0.12.0
       effect: 4.2.2
       fflate: 0.8.4
@@ -2564,6 +2823,8 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
+
+  csstype@3.2.4: {}
 
   detect-libc@2.1.2: {}
 
@@ -2733,7 +2994,16 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
 
-  oxlint@1.99.0:
+  oxlint-tsgolint@7.1.2000:
+    optionalDependencies:
+      '@oxlint-tsgolint/darwin-arm64': 7.1.2000
+      '@oxlint-tsgolint/darwin-x64': 7.1.2000
+      '@oxlint-tsgolint/linux-arm64': 7.1.2000
+      '@oxlint-tsgolint/linux-x64': 7.1.2000
+      '@oxlint-tsgolint/win32-arm64': 7.1.2000
+      '@oxlint-tsgolint/win32-x64': 7.1.2000
+
+  oxlint@1.99.0(oxlint-tsgolint@7.1.2000):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.99.0
       '@oxlint/binding-android-arm64': 1.99.0
@@ -2754,8 +3024,18 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.99.0
       '@oxlint/binding-win32-ia32-msvc': 1.99.0
       '@oxlint/binding-win32-x64-msvc': 1.99.0
+      oxlint-tsgolint: 7.1.2000
+
+  pako@1.0.11: {}
 
   pathe@2.0.3: {}
+
+  pdf-lib@1.17.1:
+    dependencies:
+      '@pdf-lib/standard-fonts': 1.0.0
+      '@pdf-lib/upng': 1.0.1
+      pako: 1.0.11
+      tslib: 1.14.1
 
   pend@1.2.0: {}
 
@@ -2769,6 +3049,8 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
+  react@19.3.1: {}
+
   readdirp@5.1.1: {}
 
   redis@6.4.0:
@@ -2781,6 +3063,8 @@ snapshots:
     transitivePeerDependencies:
       - '@node-rs/xxhash'
       - '@opentelemetry/api'
+
+  rmapi-js@15.0.0: {}
 
   rolldown@1.2.16:
     dependencies:
@@ -2879,6 +3163,14 @@ snapshots:
     dependencies:
       ansi-regex: 6.6.0
 
+  takumi-pdf@0.23.3(react@19.3.1):
+    dependencies:
+      '@takumi-rs/helpers': 2.24.2(react@19.3.1)
+    optionalDependencies:
+      react: 19.3.1
+    transitivePeerDependencies:
+      - preact
+
   tinybench@6.2.6: {}
 
   tinyexec@1.6.0: {}
@@ -2889,6 +3181,8 @@ snapshots:
       picomatch: 4.0.7
 
   tinypool@2.2.0: {}
+
+  tslib@1.14.1: {}
 
   tslib@2.9.1:
     optional: true

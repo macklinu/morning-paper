@@ -3,19 +3,33 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#arimo": {
+      "workerd": "@fontsource-variable/arimo/files/arimo-latin-wght-normal.woff2",
+      "default": "./src/pdf/arimo.node.ts"
+    }
+  },
   "scripts": {
     "dev": "alchemy dev",
+    "preview": "bun --watch --no-clear-screen preview/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@fontsource-variable/arimo": "catalog:",
     "alchemy": "catalog:",
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "pdf-lib": "catalog:",
+    "react": "catalog:",
+    "rmapi-js": "catalog:",
+    "takumi-pdf": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "typescript": "catalog:"
   }
 }

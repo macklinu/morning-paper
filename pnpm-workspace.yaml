@@ -6,9 +6,16 @@ catalog:
   '@alchemy.run/cloudflare': 2.0.0-beta.88
   '@cloudflare/workers-types': ^5.20261223.1
   '@effect/platform-node': ~4.2.2
+  '@effect/vitest': ~4.2.2
+  '@fontsource-variable/arimo': ^6.0.1
   '@types/node': ^26.6.12
+  '@types/react': ^19.3.4
   alchemy: 2.0.0-beta.88
   effect: ~4.2.2
+  pdf-lib: ^1.17.1
+  react: ^19.3.1
+  rmapi-js: ^15.0.0
+  takumi-pdf: ~0.23.3
   turbo: ^2.11.17
   typescript: ^7.1.2
   vitest: ^5.1.2
