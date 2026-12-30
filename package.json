@@ -8,8 +8,9 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "format": "oxfmt --write --no-error-on-unmatched-pattern --disable-nested-config",
+    "format:check": "oxfmt --check --disable-nested-config",
     "lint": "oxlint --no-error-on-unmatched-pattern --disable-nested-config",
-    "test": "turbo run test",
+    "test": "vitest run --exclude 'repos/**' --exclude '**/dist/**'",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {

@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "build": "tsc --noCheck --noEmit false --rewriteRelativeImportExtensions --outDir dist",
     "dev": "alchemy dev",
     "preview": "bun --watch --no-clear-screen preview/index.ts",
     "typecheck": "tsc --noEmit"
