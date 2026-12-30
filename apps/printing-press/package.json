@@ -13,7 +13,6 @@
     "build": "tsc --noCheck --noEmit false --rewriteRelativeImportExtensions --outDir dist",
     "dev": "alchemy dev",
     "preview": "bun --watch --no-clear-screen preview/index.ts",
-    "test": "vitest run --dir src",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
